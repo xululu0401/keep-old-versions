@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>留旧版本 · 备份留几份，晚几天发现还能退回去</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1f2420;--muted:#59615b;--line:#e3e6e1;--keep:#166534;--keep-soft:#dcfce7;--gone:#d6d3d1;--none:#f1f1ef;--accent:#9a3412;--accent-soft:#fff7ed;--ok:#047857;--ok-soft:#ecfdf5;--warn:#b45309;--warn-soft:#fffbeb;--err:#b91c1c;--err-soft:#fef2f2;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+.hero{padding:4px 2px 14px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+.hero h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.badge{display:inline-block;margin-top:8px;font-size:12px;color:var(--warn);background:var(--warn-soft);border:1px solid #fde68a;border-radius:999px;padding:2px 10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;min-width:0}
+.panel h2{margin:0 0 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.wide{grid-column:span 2}
+.field label{font-size:13px;font-weight:600}
+.field input,.field select{width:100%;min-width:0;padding:8px 10px;border:1px solid #cfd4ce;border-radius:8px;font-size:14px;background:#fff;color:var(--ink);font-family:var(--mono)}
+.field select,.field input.text{font-family:var(--sans)}
+input.bad{border-color:var(--err)!important;background:var(--err-soft)!important}
+.hint{font-size:12px;color:var(--muted)}
+.verdict{border-radius:10px;padding:14px 16px;border:1px solid #a7f3d0;background:var(--ok-soft);margin-bottom:12px}
+.verdict.warn{border-color:#fde68a;background:var(--warn-soft)}
+.verdict.bad{border-color:#fecaca;background:var(--err-soft)}
+.verdict-title{font-size:19px;font-weight:700;margin:0 0 4px;overflow-wrap:anywhere}
+.verdict-sub{font-size:13px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fafaf9;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.kpi-l{font-size:12px;color:var(--muted)}
+.kpi-v{font-size:18px;font-weight:700;font-family:var(--mono);overflow-wrap:anywhere}
+.kpi-n{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.cal{display:flex;flex-direction:column;gap:3px}
+.cal-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center}
+.cal-l{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cal-days{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px}
+.d{height:14px;border-radius:2px;background:var(--none)}
+.d.s{background:var(--gone)}
+.d.k{background:var(--keep)}
+.d.f{background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+td.mono{font-family:var(--mono);white-space:nowrap}
+td input{width:72px;padding:5px 6px;border:1px solid #cfd4ce;border-radius:6px;font-family:var(--mono);font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--err-soft);color:var(--err)}
+.sugs{display:flex;flex-direction:column;gap:8px}
+.sug{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #fed7aa;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+.sug.budget{border-color:#bfdbfe;background:#eff6ff}
+.sug-b{flex:1 1 240px;min-width:0}
+.sug-t{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.sug-d{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.empty{font-size:13px;color:var(--muted)}
+.btn{appearance:none;border:1px solid #cfd4ce;background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){background:#f3f4f2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-p:hover:not(:disabled){background:#3a423c}
+.btn-a{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-a:hover:not(:disabled){background:#7c2d12}
+.btn-x{padding:3px 8px;font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;overflow-wrap:anywhere}
+.banner.err{background:var(--err-soft);border:1px solid #fecaca;color:var(--err)}
+.banner ul{margin:4px 0 0;padding-left:18px}
+.note{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.kept-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.kept-chip{font-family:var(--mono);font-size:12px;padding:2px 6px;border-radius:5px;background:var(--keep-soft);color:var(--keep);border:1px solid #bbf7d0}
+details{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details li{margin:4px 0}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.field.wide{grid-column:span 2}}
+@media (max-width:420px){.hero h1{font-size:22px}.cal-row{grid-template-columns:52px minmax(0,1fr);gap:4px}.cal-days{gap:1px}.d{height:11px}.panel{padding:14px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>留旧版本</h1>
+    <p>备份软件里那几条「每天留几份、每周留几份、每月留几份」，到底能让你在晚几天发现问题时退回到哪一天。</p>
+    <span class="badge">默认数据是虚构示例 · 只按你填的规则推算 · 不连接任何备份软件</span>
+  </header>
+
+  <section class="panel">
+    <h2>1. 你现在怎么拍快照</h2>
+    <div class="grid">
+      <div class="field wide"><label for="label">这份备份叫什么</label><input class="text" id="label" maxlength="60"></div>
+      <div class="field"><label for="today">今天</label><input class="text" id="today" placeholder="2026-12-12"></div>
+      <div class="field"><label for="historyDays">已经备份了几天</label><input id="historyDays" inputmode="numeric"></div>
+      <div class="field"><label for="intervalHours">多久拍一次</label><select id="intervalHours"></select></div>
+      <div class="field"><label for="snapHour">从几点开始拍（0–23）</label><input id="snapHour" inputmode="numeric"></div>
+      <div class="field"><label for="fullGB">一份完整数据多大（GB）</label><input id="fullGB" inputmode="decimal"></div>
+      <div class="field"><label for="changeGBPerDay">每天改动多少（GB）</label><input id="changeGBPerDay" inputmode="decimal"></div>
+      <div class="field"><label for="budgetGB">备份盘最多用多少（GB，可空）</label><input id="budgetGB" inputmode="decimal"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. 留存规则（和 restic / Borg / Time Machine 类工具里的「保留策略」同一种写法）</h2>
+    <div class="rules">
+      <div class="field"><label for="keepLast">最近几份</label><input id="keepLast" inputmode="numeric"></div>
+      <div class="field"><label for="keepDaily">每天留一份 · 天</label><input id="keepDaily" inputmode="numeric"></div>
+      <div class="field"><label for="keepWeekly">每周留一份 · 周</label><input id="keepWeekly" inputmode="numeric"></div>
+      <div class="field"><label for="keepMonthly">每月留一份 · 月</label><input id="keepMonthly" inputmode="numeric"></div>
+      <div class="field"><label for="keepYearly">每年留一份 · 年</label><input id="keepYearly" inputmode="numeric"></div>
+    </div>
+    <p class="hint">每条规则从最新往回数：每遇到一个新的天 / 周（周一起算）/ 月 / 年，就留下那段时间里最新的一份，数满为止。几条规则留下的取并集，其余删掉。</p>
+  </section>
+
+  <div id="errBox"></div>
+
+  <section class="panel" id="resultPanel">
+    <h2>3. 结果</h2>
+    <div class="verdict" id="verdict"><p class="verdict-title" id="vTitle"></p><p class="verdict-sub" id="vSub"></p></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span><i style="background:var(--keep)"></i>这天有留下的版本</span><span><i style="background:var(--gone)"></i>拍过但已按规则删掉</span><span><i style="background:var(--none)"></i>那时还没开始备份</span></div>
+    <div class="kept-list" id="keptList"></div>
+  </section>
+
+  <section class="panel">
+    <h2>4. 回查单：晚几天才发现问题，还能退回哪一份</h2>
+    <p class="hint">「晚几天发现」= 文件在那天被改坏或删掉，你今天才发现。能退回的是出事之前最新的那一份；「丢掉的改动」是那一份到出事之间做的修改。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>晚几天发现</th><th>最多能接受丢几天</th><th>出事时刻</th><th>能退回的版本</th><th>丢掉的改动</th><th>结果</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="toolbar"><button class="btn" id="btnAddRow">加一行</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>5. 可以怎么改（点一下就改到上面的规则里）</h2>
+    <div class="sugs" id="sugs"></div>
+    <div class="toolbar"><button class="btn" id="btnUndo" disabled>撤销上一次采用</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>6. 保存与导出</h2>
+    <div class="toolbar">
+      <button class="btn btn-p" id="btnSave">保存到本机</button>
+      <button class="btn" id="btnReset">恢复默认示例</button>
+      <button class="btn" id="btnImport">导入备份 JSON</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      <button class="btn" id="btnCsv">下载 CSV</button>
+      <button class="btn" id="btnMd">下载 Markdown</button>
+      <button class="btn" id="btnJson">下载 JSON 备份</button>
+      <button class="btn btn-a" id="btnPng">下载结果卡 PNG</button>
+    </div>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>怎么算的、哪些情况算不了</summary>
+      <ul>
+        <li>快照时刻：从「今天 − 已备份天数 + 1」那天的指定钟点开始，每隔固定小时拍一次，到今天 24:00 为止。全部按日历日期算，不考虑时区和夏令时。</li>
+        <li>筛选：最近 N 份直接留；其余每条规则从新到旧，按天 / 周（周一起算）/ 月 / 年分桶，每个新桶留它最新的一份，留满规则写的个数。一份快照可以同时被几条规则留下，只算一份。</li>
+        <li>回查：出事时刻 = 今天 24:00 往前推 L 天。能退回的是严格早于出事时刻的最新一份；丢掉的改动 = 出事时刻 − 那一份的时刻。</li>
+        <li>占用估算：第一份算一整份，之后每一份只多存「和上一份之间改动的量」= 每天改动 × 间隔天数，最多不超过一整份。这是增量去重备份的粗略近似，真实占用取决于软件、压缩和改动是否重复。</li>
+        <li>建议：单改一条规则时用二分法找「让全部回查行达标的最小值」或「进得了空间上限的最大值」，每条都按改后的规则重新算一遍再给出；组合调法是逐步挑新增占用最少的那条，不保证全局最省。</li>
+        <li>算不了：备份失败或漏拍、勒索软件连备份一起加密、同一块盘坏掉、软件自己的特殊规则（例如按时间段而不是按个数保留、按大小自动清理）。备份能不能真的还原，只有真的还原一次才知道。</li>
+      </ul>
+    </details>
+  </section>
+</div>
+<script>
+/* 留旧版本 · 核心引擎（纯函数，无 DOM）
+ * 每隔固定小时拍一次快照 → 按「保留最近 N 份 / 每天 / 每周 / 每月 / 每年各留最后一份」规则筛选
+ * → 留下哪些、最老能退到哪天、晚 L 天才发现问题时能退回哪一份、丢几天改动、估算占用空间。
+ * 时间全部用「虚拟日历上的整点小时序号」计算（UTC 日期算术，不受时区影响）。
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.AppCore = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const INTERVALS = [1, 2, 3, 4, 6, 8, 12, 24, 48, 72, 168];
+  const RULES = ['keepLast', 'keepDaily', 'keepWeekly', 'keepMonthly', 'keepYearly'];
+  const RULE_LABEL = { keepLast: '最近几份', keepDaily: '每天留一份', keepWeekly: '每周留一份', keepMonthly: '每月留一份', keepYearly: '每年留一份' };
+  const RULE_UNIT = { keepLast: '份', keepDaily: '天', keepWeekly: '周', keepMonthly: '个月', keepYearly: '年' };
+  const MAX_COUNT = 1000;
+  const MAX_SNAPSHOTS = 100000;
+  const MAX_ROWS = 12;
+
+  function defaultState() {
+    return {
+      label: '家里电脑的照片和文档',
+      today: '2026-12-12',
+      historyDays: 400,
+      intervalHours: 24,
+      snapHour: 2,
+      keepLast: 0,
+      keepDaily: 7,
+      keepWeekly: 4,
+      keepMonthly: 6,
+      keepYearly: 0,
+      fullGB: 200,
+      changeGBPerDay: 1.5,
+      budgetGB: 300,
+      checks: [
+        { delay: 1, maxLoss: 1 },
+        { delay: 3, maxLoss: 1 },
+        { delay: 7, maxLoss: 1 },
+        { delay: 14, maxLoss: 7 },
+        { delay: 30, maxLoss: 7 },
+        { delay: 90, maxLoss: 31 },
+        { delay: 180, maxLoss: 31 },
+        { delay: 365, maxLoss: 31 }
+      ]
+    };
+  }
+
+  // ---------- 日期工具（UTC 日序号） ----------
+  function parseDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    const [y, m, d] = s.split('-').map(Number);
+    const t = Date.UTC(y, m - 1, d);
+    const dt = new Date(t);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+    if (y < 1971 || y > 2200) return null;
+    return Math.round(t / 86400000);
+  }
+  function dayToDate(day) {
+    const dt = new Date(day * 86400000);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), dow: dt.getUTCDay() };
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function fmtHour(h) {
+    const day = Math.floor(h / 24), hr = ((h % 24) + 24) % 24;
+    const x = dayToDate(day);
+    return x.y + '-' + pad(x.m) + '-' + pad(x.d) + ' ' + pad(hr) + ':00';
+  }
+  function fmtDay(day) { const x = dayToDate(day); return x.y + '-' + pad(x.m) + '-' + pad(x.d); }
+  function bucketOf(rule, h) {
+    const day = Math.floor(h / 24);
+    if (rule === 'keepDaily') return day;
+    if (rule === 'keepWeekly') { const dow = dayToDate(day).dow; return day - ((dow + 6) % 7); } // 周一起算
+    if (rule === 'keepMonthly') { const x = dayToDate(day); return x.y * 12 + x.m; }
+    if (rule === 'keepYearly') return dayToDate(day).y;
+    return h;
+  }
+  // 时长（小时）→ 中文
+  function fmtSpan(hours) {
+    if (hours == null) return '—';
+    const d = Math.floor(hours / 24), h = hours % 24;
+    if (d === 0) return h + ' 小时';
+    if (h === 0) return d + ' 天';
+    return d + ' 天 ' + h + ' 小时';
+  }
+
+  // ---------- 校验 ----------
+  function isInt(v) { return typeof v === 'number' && Number.isInteger(v); }
+  function validate(s) {
+    const errors = [];
+    const add = (field, msg) => errors.push({ field, msg });
+    if (!s || typeof s !== 'object') return [{ field: 'state', msg: '输入格式不对' }];
+    if (typeof s.label !== 'string' || s.label.length > 60) add('label', '名称最多 60 个字');
+    if (parseDate(s.today) == null) add('today', '「今天」要写成 2026-12-12 这样的有效日期（1971–2200 年）');
+    if (!isInt(s.historyDays) || s.historyDays < 1 || s.historyDays > 3650) add('historyDays', '已经备份了几天：填 1–3650 的整数');
+    if (!INTERVALS.includes(s.intervalHours)) add('intervalHours', '拍快照间隔只能从列表里选');
+    if (!isInt(s.snapHour) || s.snapHour < 0 || s.snapHour > 23) add('snapHour', '几点拍：填 0–23 的整数');
+    let any = 0;
+    for (const r of RULES) {
+      if (!isInt(s[r]) || s[r] < 0 || s[r] > MAX_COUNT) add(r, RULE_LABEL[r] + '：填 0–' + MAX_COUNT + ' 的整数');
+      else any += s[r];
+    }
+    if (errors.every(e => !RULES.includes(e.field)) && any === 0) add('keepLast', '五条规则全是 0，什么都不留；至少一条要大于 0');
+    const num = (v) => typeof v === 'number' && Number.isFinite(v);
+    if (!num(s.fullGB) || s.fullGB <= 0 || s.fullGB > 100000) add('fullGB', '一份完整数据多大：填大于 0、不超过 100000 的 GB 数');
+    if (!num(s.changeGBPerDay) || s.changeGBPerDay < 0 || s.changeGBPerDay > 100000) add('changeGBPerDay', '每天改动量：填 0–100000 的 GB 数');
+    if (s.budgetGB !== null && (!num(s.budgetGB) || s.budgetGB < 0 || s.budgetGB > 1000000)) add('budgetGB', '空间上限：留空，或填 0–1000000 的 GB 数');
+    if (!Array.isArray(s.checks) || s.checks.length > MAX_ROWS) add('checks', '回查行最多 ' + MAX_ROWS + ' 行');
+    else s.checks.forEach((c, i) => {
+      if (!c || !isInt(c.delay) || c.delay < 0 || c.delay > 3650) add('checks.' + i + '.delay', '第 ' + (i + 1) + ' 行「晚几天发现」：填 0–3650 的整数');
+      if (c && c.maxLoss !== null && (!num(c.maxLoss) || c.maxLoss < 0 || c.maxLoss > 3650)) add('checks.' + i + '.maxLoss', '第 ' + (i + 1) + ' 行「最多丢几天」：留空或填 0–3650');
+    });
+    if (!errors.length) {
+      const total = Math.floor((s.historyDays * 24 - 1 - s.snapHour) / s.intervalHours) + 1;
+      if (s.snapHour >= s.historyDays * 24) add('snapHour', '还没到第一次拍快照的时间');
+      else if (total > MAX_SNAPSHOTS) add('intervalHours', '快照总数 ' + total + ' 份超过上限 ' + MAX_SNAPSHOTS + '，请放大间隔或缩短天数');
+    }
+    return errors;
+  }
+
+  // ---------- 快照与筛选 ----------
+  function snapshotsOf(s) {
+    const today = parseDate(s.today);
+    const startDay = today - s.historyDays + 1;
+    const nowH = (today + 1) * 24; // 今天结束（24:00）
+    const out = [];
+    for (let h = startDay * 24 + s.snapHour; h < nowH; h += s.intervalHours) out.push(h);
+    return { list: out, nowH, startDay, today };
+  }
+  // restic forget 同款语义：每条规则从新到旧，遇到新的时间桶就留下该桶里最新的一份，留满 N 个桶为止
+  function selectKept(snaps, s) {
+    const n = snaps.length;
+    const reasons = new Map();
+    const mark = (i, why) => { if (!reasons.has(i)) reasons.set(i, []); reasons.get(i).push(why); };
+    if (s.keepLast > 0) for (let k = 0; k < Math.min(s.keepLast, n); k++) mark(n - 1 - k, 'keepLast');
+    for (const r of ['keepDaily', 'keepWeekly', 'keepMonthly', 'keepYearly']) {
+      let left = s[r], last = null;
+      for (let i = n - 1; i >= 0 && left > 0; i--) {
+        const b = bucketOf(r, snaps[i]);
+        if (b !== last) { mark(i, r); last = b; left--; }
+      }
+    }
+    const idx = [...reasons.keys()].sort((a, b) => a - b);
+    return idx.map(i => ({ hour: snaps[i], reasons: reasons.get(i) }));
+  }
+  function bucketCount(snaps, r) {
+    if (r === 'keepLast') return snaps.length;
+    const set = new Set(); for (const h of snaps) set.add(bucketOf(r, h)); return set.size;
+  }
+  function storageOf(keptHours, fullGB, change) {
+    if (!keptHours.length) return 0;
+    let total = fullGB;
+    for (let i = 1; i < keptHours.length; i++) total += Math.min(fullGB, change * (keptHours[i] - keptHours[i - 1]) / 24);
+    return total;
+  }
+  // 事件发生在 eventH，能退回的是事件之前（严格早于）最新的一份
+  function lookBack(keptHours, eventH) {
+    let lo = 0, hi = keptHours.length - 1, ans = -1;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (keptHours[mid] < eventH) { ans = mid; lo = mid + 1; } else hi = mid - 1; }
+    return ans;
+  }
+  function round2(x) { return Math.round(x * 100) / 100; }
+
+  function evaluate(s, snapsInfo) {
+    const info = snapsInfo || snapshotsOf(s);
+    const kept = selectKept(info.list, s);
+    const keptHours = kept.map(k => k.hour);
+    const rows = s.checks.map((c, i) => {
+      const eventH = info.nowH - c.delay * 24;
+      const j = lookBack(keptHours, eventH);
+      const tooEarly = eventH <= info.list[0]; // 事件早于第一份快照：任何规则都救不回
+      if (j < 0) return { i, delay: c.delay, maxLoss: c.maxLoss, eventH, found: false, tooEarly, pass: false };
+      const lossH = eventH - keptHours[j];
+      const pass = c.maxLoss === null ? true : lossH <= c.maxLoss * 24 + 1e-9;
+      return { i, delay: c.delay, maxLoss: c.maxLoss, eventH, found: true, tooEarly, snapH: keptHours[j], lossH, pass };
+    });
+    let maxGap = null;
+    for (let i = 1; i < keptHours.length; i++) {
+      const g = keptHours[i] - keptHours[i - 1];
+      if (!maxGap || g > maxGap.hours) maxGap = { hours: g, from: keptHours[i - 1], to: keptHours[i] };
+    }
+    const storage = storageOf(keptHours, s.fullGB, s.changeGBPerDay);
+    const storageAll = storageOf(info.list, s.fullGB, s.changeGBPerDay);
+    return { kept, keptHours, rows, maxGap, storage, storageAll, info };
+  }
+
+  function goalsOk(ev) { return ev.rows.every(r => r.pass); }
+  function withPatch(s, patch) { return Object.assign({}, s, patch); }
+
+  // 增大单条规则能否修好全部回查行：保留集合随计数单调增大 → 二分找最小值
+  function searchIncrease(s, info, r) {
+    const cap = Math.min(MAX_COUNT, bucketCount(info.list, r));
+    if (s[r] >= cap) return null;
+    if (!goalsOk(evaluate(withPatch(s, { [r]: cap }), info))) return null;
+    let lo = s[r] + 1, hi = cap;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (goalsOk(evaluate(withPatch(s, { [r]: mid }), info))) hi = mid; else lo = mid + 1; }
+    return lo;
+  }
+  // 减小单条规则能否塞进空间上限：存储随保留集合单调 → 二分找最大值
+  function searchDecrease(s, info, r) {
+    if (s[r] === 0) return null;
+    // 存储随保留份数单调不减 → fits 在合法区间内单调，二分找最大可行值
+    const othersOn = RULES.some(k => k !== r && s[k] > 0);
+    const fits = v => evaluate(withPatch(s, { [r]: v }), info).storage <= s.budgetGB + 1e-9;
+    let lo = othersOn ? 0 : 1, hi = s[r] - 1, best = null;
+    while (lo <= hi) { const mid = (lo + hi) >> 1; if (fits(mid)) { best = mid; lo = mid + 1; } else hi = mid - 1; }
+    return best;
+  }
+
+  // 组合调法（精确）：留存集合 = 各规则保留集合的并集，所以一行回查达标 ⇔ 某一条规则自己就留下了窗口
+  // [出事时刻 − 最多丢几天, 出事时刻) 里的一份。先算每条规则覆盖每一行所需的最少份数 need[r][j]，
+  // 再在「只增不减」的候选值里枚举所有组合，留下覆盖全部行的极小组合，按估算占用取最省的那个。
+  function failCount(ev) { return ev.rows.filter(r => !r.pass).length; }
+  function repsOf(list, r) { // 规则 r 从新到旧依次留下的代表快照（第 k 个 = 份数为 k 时最老的那份）
+    const out = []; let last = null;
+    for (let i = list.length - 1; i >= 0; i--) { const b = r === 'keepLast' ? i : bucketOf(r, list[i]); if (b !== last) { out.push(list[i]); last = b; } }
+    return out;
+  }
+  function needTable(s, info) {
+    const reps = {}, need = {};
+    for (const r of RULES) {
+      reps[r] = repsOf(info.list, r);
+      need[r] = s.checks.map(c => {
+        const eventH = info.nowH - c.delay * 24;
+        const lo = c.maxLoss === null ? -Infinity : eventH - c.maxLoss * 24 - 1e-9;
+        for (let k = 0; k < reps[r].length && k < MAX_COUNT; k++) { const h = reps[r][k]; if (h < eventH && h >= lo) return k + 1; if (h < lo) break; }
+        return Infinity;
+      });
+    }
+    return { reps, need };
+  }
+  function storageFromReps(reps, counts, s) {
+    const set = new Set(); for (const r of RULES) for (let k = 0; k < counts[r] && k < reps[r].length; k++) set.add(reps[r][k]);
+    const hs = [...set].sort((a, b) => a - b);
+    return { storage: storageOf(hs, s.fullGB, s.changeGBPerDay), kept: hs.length };
+  }
+  function searchCombo(s, info) {
+    const { reps, need } = needTable(s, info);
+    const m = s.checks.length;
+    const cand = RULES.map(r => { const v = new Set([s[r]]); for (const n of need[r]) if (n !== Infinity && n > s[r]) v.add(n); return [...v].sort((a, b) => a - b); });
+    let total = 1; for (const c of cand) total *= c.length;
+    if (total > 2000000) return null;
+    const covers = cnt => { for (let j = 0; j < m; j++) { let ok = false; for (let q = 0; q < RULES.length; q++) if (cnt[q] >= need[RULES[q]][j]) { ok = true; break; } if (!ok) return false; } return true; };
+    const good = []; const idx = new Array(RULES.length).fill(0);
+    for (let t = 0; t < total; t++) {
+      let x = t; for (let q = 0; q < RULES.length; q++) { idx[q] = x % cand[q].length; x = Math.floor(x / cand[q].length); }
+      const cnt = idx.map((i, q) => cand[q][i]);
+      if (covers(cnt)) good.push(cnt);
+    }
+    if (!good.length) return null;
+    // 占用随每条规则的份数单调不减，最优解一定在极小组合里；极小 = 任何一条降到下一个候选值就不再覆盖
+    let best = null;
+    for (const cnt of good) {
+      let minimal = true;
+      for (let q = 0; q < RULES.length && minimal; q++) { const i = cand[q].indexOf(cnt[q]); if (i > 0) { const c2 = cnt.slice(); c2[q] = cand[q][i - 1]; if (covers(c2)) minimal = false; } }
+      if (!minimal) continue;
+      const counts = {}; RULES.forEach((r, q) => { counts[r] = cnt[q]; });
+      const st = storageFromReps(reps, counts, s);
+      if (!best || st.storage < best.storage - 1e-9 || (Math.abs(st.storage - best.storage) <= 1e-9 && st.kept < best.kept)) best = { counts, storage: st.storage, kept: st.kept };
+    }
+    const patch = {}; for (const r of RULES) if (best.counts[r] !== s[r]) patch[r] = best.counts[r];
+    const ev = evaluate(withPatch(s, patch), info);
+    if (failCount(ev) > 0) return null; // 防御：快路径与完整计算不一致时不给建议
+    return { patch, ev, rules: RULES.filter(r => r in patch) };
+  }
+
+  function suggestionsOf(s, ev) {
+    const out = [];
+    const failing = ev.rows.filter(r => !r.pass);
+    const hopeless = failing.filter(r => r.tooEarly);
+    if (failing.length && !hopeless.length) {
+      for (const r of RULES) {
+        const v = searchIncrease(s, ev.info, r);
+        if (v == null) continue;
+        const ev2 = evaluate(withPatch(s, { [r]: v }), ev.info);
+        out.push({
+          id: 'more-' + r, kind: 'goal', patch: { [r]: v },
+          title: RULE_LABEL[r] + '：' + s[r] + ' → ' + v + ' ' + RULE_UNIT[r],
+          detail: '所有回查行都达标；留存从 ' + ev.kept.length + ' 份变成 ' + ev2.kept.length + ' 份，估算占用 ' + round2(ev.storage) + ' → ' + round2(ev2.storage) + ' GB',
+          kept: ev2.kept.length, storage: round2(ev2.storage)
+        });
+      }
+      out.sort((a, b) => a.storage - b.storage || a.kept - b.kept);
+      const combo = searchCombo(s, ev.info);
+      if (combo && combo.rules.length > 1 && !(out.length && out[0].storage <= round2(combo.ev.storage))) {
+        out.unshift({
+          id: 'combo', kind: 'goal', patch: combo.patch,
+          title: '最省空间：一起调 ' + combo.rules.length + ' 条：' + combo.rules.map(r => RULE_LABEL[r] + ' ' + s[r] + '→' + combo.patch[r]).join('，'),
+          detail: '所有回查行都达标；留存从 ' + ev.kept.length + ' 份变成 ' + combo.ev.kept.length + ' 份，估算占用 ' + round2(ev.storage) + ' → ' + round2(combo.ev.storage) + ' GB',
+          kept: combo.ev.kept.length, storage: round2(combo.ev.storage)
+        });
+      }
+    }
+    if (s.budgetGB !== null && ev.storage > s.budgetGB + 1e-9) {
+      for (const r of RULES) {
+        const v = searchDecrease(s, ev.info, r);
+        if (v == null) continue;
+        const ev2 = evaluate(withPatch(s, { [r]: v }), ev.info);
+        const broke = ev2.rows.filter(x => !x.pass).length - failing.length;
+        out.push({
+          id: 'less-' + r, kind: 'budget', patch: { [r]: v },
+          title: RULE_LABEL[r] + '：' + s[r] + ' → ' + v + ' ' + RULE_UNIT[r],
+          detail: '估算占用 ' + round2(ev.storage) + ' → ' + round2(ev2.storage) + ' GB，进入上限 ' + s.budgetGB + ' GB' + (broke > 0 ? '；代价：多 ' + broke + ' 行回查不达标' : '；回查结果不变差'),
+          kept: ev2.kept.length, storage: round2(ev2.storage)
+        });
+      }
+    }
+    let budgetNote = null;
+    if (s.budgetGB !== null && ev.storage > s.budgetGB + 1e-9 && !out.some(x => x.kind === 'budget')) {
+      budgetNote = s.budgetGB < s.fullGB - 1e-9
+        ? '上限 ' + s.budgetGB + ' GB 比一份完整备份 ' + s.fullGB + ' GB 还小，任何留存规则都放不下，先换更大的盘或缩小备份范围'
+        : '单改一条规则进不了 ' + s.budgetGB + ' GB 上限，需要同时调小几条';
+    }
+    return { list: out.slice(0, 6), hopeless, budgetNote };
+  }
+
+  function compute(state) {
+    const errors = validate(state);
+    if (errors.length) return { ok: false, errors };
+    const s = state;
+    const ev = evaluate(s);
+    const sug = suggestionsOf(s, ev);
+    const failing = ev.rows.filter(r => !r.pass);
+    const oldest = ev.keptHours[0];
+    const overBudget = s.budgetGB !== null && ev.storage > s.budgetGB + 1e-9;
+    let verdict;
+    if (!failing.length && !overBudget) verdict = { level: 'ok', title: '这套规则够用：' + ev.rows.length + ' 行回查全部达标', sub: '留 ' + ev.kept.length + ' 份，估算占用 ' + round2(ev.storage) + ' GB' };
+    else if (!failing.length) verdict = { level: 'warn', title: '回查都达标，但估算占用超出上限', sub: round2(ev.storage) + ' GB > ' + s.budgetGB + ' GB' };
+    else {
+      const worst = failing.reduce((a, b) => (b.delay > a.delay ? b : a));
+      const none = failing.filter(r => !r.found);
+      verdict = {
+        level: 'bad',
+        title: none.length ? '晚 ' + Math.min(...none.map(r => r.delay)) + ' 天才发现的问题，已经没有旧版本可退' : '有 ' + failing.length + ' 行回查丢得比你能接受的多',
+        sub: failing.length + ' / ' + ev.rows.length + ' 行不达标，最晚一行：晚 ' + worst.delay + ' 天' + (overBudget ? '；估算占用也超出上限' : '')
+      };
+    }
+    return {
+      ok: true,
+      snapshotCount: ev.info.list.length,
+      keptCount: ev.kept.length,
+      kept: ev.kept.map(k => ({ hour: k.hour, time: fmtHour(k.hour), ageH: ev.info.nowH - k.hour, reasons: k.reasons })),
+      oldest: oldest == null ? null : { time: fmtHour(oldest), ageH: ev.info.nowH - oldest },
+      firstSnapshot: fmtHour(ev.info.list[0]),
+      nowLabel: fmtDay(ev.info.today) + ' 24:00',
+      rows: ev.rows.map(r => Object.assign({}, r, {
+        eventTime: fmtHour(r.eventH), snapTime: r.found ? fmtHour(r.snapH) : null,
+        lossText: r.found ? fmtSpan(r.lossH) : null
+      })),
+      maxGap: ev.maxGap && { hours: ev.maxGap.hours, text: fmtSpan(ev.maxGap.hours), from: fmtHour(ev.maxGap.from), to: fmtHour(ev.maxGap.to) },
+      storageGB: round2(ev.storage), storageAllGB: round2(ev.storageAll), overBudget,
+      failingCount: failing.length,
+      verdict,
+      suggestions: sug.list,
+      budgetNote: sug.budgetNote,
+      hopeless: sug.hopeless.map(r => ({ delay: r.delay })),
+      calendar: calendarOf(ev, 13)
+    };
+  }
+
+  // 最近 months 个月的日历格：每天 0 = 没拍/早于开始，1 = 拍了但删了，2 = 有留下的
+  function calendarOf(ev, months) {
+    const today = ev.info.today; const t = dayToDate(today);
+    const keptDays = new Set(ev.keptHours.map(h => Math.floor(h / 24)));
+    const snapDays = new Set(ev.info.list.map(h => Math.floor(h / 24)));
+    const out = [];
+    for (let k = months - 1; k >= 0; k--) {
+      let y = t.y, m = t.m - k; while (m <= 0) { m += 12; y--; }
+      const first = Math.round(Date.UTC(y, m - 1, 1) / 86400000);
+      const len = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const days = [];
+      for (let d = 0; d < len; d++) {
+        const day = first + d;
+        days.push(day > today ? -1 : keptDays.has(day) ? 2 : snapDays.has(day) ? 1 : 0);
+      }
+      out.push({ label: y + '-' + pad(m), days });
+    }
+    return out;
+  }
+
+  // ---------- 导出 ----------
+  function csvCell(v) {
+    let s = v == null ? '' : String(v);
+    if (/^[=+@\t\r]/.test(s) || (/^-/.test(s) && !/^-?\d+(\.\d+)?$/.test(s))) s = "'" + s;
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCSV(state, r) {
+    const L = [['类别', '晚几天发现/时间', '出问题时刻/保留原因', '能退回的版本', '丢掉的改动', '能接受', '是否达标'].map(csvCell).join(',')];
+    for (const x of r.rows) L.push(['回查', x.delay, x.eventTime, x.snapTime || '无', x.lossText || '找不回', x.maxLoss == null ? '不限' : x.maxLoss + ' 天', x.pass ? '达标' : '不达标'].map(csvCell).join(','));
+    for (const k of r.kept.slice().reverse()) L.push(['留下的快照', k.time, k.reasons.map(z => RULE_LABEL[z]).join(' / '), '', '', '', ''].map(csvCell).join(','));
+    return '\ufeff' + L.join('\r\n') + '\r\n';
+  }
+  function toMarkdown(state, r) {
+    const s = state;
+    const L = ['# 留旧版本：' + s.label, '', '> 默认数据是虚构示例；结果只按你填的规则推算，不代表任何备份软件的实际行为。', '',
+      '**结论**：' + r.verdict.title + '（' + r.verdict.sub + '）', '',
+      '- 规则：最近 ' + s.keepLast + ' 份 / 每天 ' + s.keepDaily + ' / 每周 ' + s.keepWeekly + ' / 每月 ' + s.keepMonthly + ' / 每年 ' + s.keepYearly,
+      '- 每 ' + s.intervalHours + ' 小时拍一次（' + s.snapHour + ' 点起），已备份 ' + s.historyDays + ' 天，共拍 ' + r.snapshotCount + ' 份，留下 ' + r.keptCount + ' 份',
+      '- 最老能退到 ' + (r.oldest ? r.oldest.time : '—') + '；留存之间最长空档 ' + (r.maxGap ? r.maxGap.text : '—'),
+      '- 估算占用 ' + r.storageGB + ' GB（全部不删要 ' + r.storageAllGB + ' GB）' + (s.budgetGB != null ? '，上限 ' + s.budgetGB + ' GB' : ''), '',
+      '| 晚几天发现 | 出问题时刻 | 能退回的版本 | 丢掉的改动 | 能接受 | 结果 |', '|---|---|---|---|---|---|'];
+    for (const x of r.rows) L.push('| ' + x.delay + ' | ' + x.eventTime + ' | ' + (x.snapTime || '无') + ' | ' + (x.lossText || '找不回') + ' | ' + (x.maxLoss == null ? '不限' : x.maxLoss + ' 天') + ' | ' + (x.pass ? '达标' : '不达标') + ' |');
+    if (r.suggestions.length) { L.push('', '## 可以怎么改'); for (const g of r.suggestions) L.push('- ' + g.title + '：' + g.detail); }
+    return L.join('\n') + '\n';
+  }
+  function toJSON(state, r) {
+    return JSON.stringify({ app: 'keep-old-versions', version: 1, note: '输入与这一次计算结果的快照；默认数据为虚构示例。', input: state, result: { verdict: r.verdict, keptCount: r.keptCount, storageGB: r.storageGB, rows: r.rows.map(x => ({ delay: x.delay, snapTime: x.snapTime, lossHours: x.found ? x.lossH : null, pass: x.pass })) } }, null, 2);
+  }
+  function fromJSON(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return { ok: false, error: '不是有效的 JSON 文件' }; }
+    const input = o && o.app === 'keep-old-versions' ? o.input : null;
+    if (!input) return { ok: false, error: '这不是「留旧版本」导出的备份文件' };
+    const s = Object.assign(defaultState(), input);
+    const errs = validate(s);
+    if (errs.length) return { ok: false, error: '备份里有不合法的值：' + errs[0].msg };
+    return { ok: true, state: s };
+  }
+
+  return { INTERVALS, RULES, RULE_LABEL, RULE_UNIT, MAX_ROWS, defaultState, validate, compute, parseDate, fmtHour, fmtSpan, bucketOf,
+    _internal: { snapshotsOf, selectKept, storageOf, lookBack, evaluate, searchCombo }, toCSV, toMarkdown, toJSON, fromJSON };
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var C = window.AppCore;
+  var STORAGE_KEY = 'keep-old-versions:v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var NUM_FIELDS = ['historyDays', 'snapHour', 'keepLast', 'keepDaily', 'keepWeekly', 'keepMonthly', 'keepYearly'];
+  var DEC_FIELDS = ['fullGB', 'changeGBPerDay'];
+  var state = C.defaultState();
+  var lastResult = null;
+  var undoStack = [];
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function parseNum(v) { v = String(v).trim(); if (v === '') return NaN; return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : NaN; }
+  function note(msg, bad) { var n = $('note'); n.textContent = msg; n.style.color = bad ? 'var(--err)' : 'var(--ok)'; }
+
+  // ---------- 表单 ↔ state ----------
+  var sel = $('intervalHours');
+  C.INTERVALS.forEach(function (h) {
+    var o = document.createElement('option'); o.value = h;
+    o.textContent = h < 24 ? '每 ' + h + ' 小时' : h === 24 ? '每天一次' : h === 168 ? '每周一次' : '每 ' + (h / 24) + ' 天';
+    sel.appendChild(o);
+  });
+
+  function fillForm() {
+    $('label').value = state.label;
+    $('today').value = state.today;
+    sel.value = String(state.intervalHours);
+    NUM_FIELDS.concat(DEC_FIELDS).forEach(function (k) { $(k).value = state[k]; });
+    $('budgetGB').value = state.budgetGB == null ? '' : state.budgetGB;
+  }
+  function readForm() {
+    state.label = $('label').value;
+    state.today = $('today').value.trim();
+    state.intervalHours = Number(sel.value);
+    NUM_FIELDS.concat(DEC_FIELDS).forEach(function (k) { state[k] = parseNum($(k).value); });
+    var b = $('budgetGB').value.trim();
+    state.budgetGB = b === '' ? null : parseNum(b);
+  }
+
+  // ---------- 渲染 ----------
+  function renderErrors(errors) {
+    var box = $('errBox');
+    document.querySelectorAll('input.bad').forEach(function (el) { el.classList.remove('bad'); });
+    document.querySelectorAll('[data-check]').forEach(function (el) { el.classList.remove('bad'); });
+    if (!errors) { box.innerHTML = ''; return; }
+    errors.forEach(function (e) {
+      var m = /^checks\.(\d+)\.(delay|maxLoss)$/.exec(e.field);
+      var el = m ? document.querySelector('[data-check="' + m[1] + '"][data-k="' + m[2] + '"]') : $(e.field);
+      if (el) el.classList.add('bad');
+    });
+    box.innerHTML = '<div class="banner err"><b>有 ' + errors.length + ' 处要改一下，改好前结果和导出暂停：</b><ul>' +
+      errors.map(function (e) { return '<li>' + esc(e.msg) + '</li>'; }).join('') + '</ul></div>';
+  }
+
+  function kpi(l, v, n) { return '<div class="kpi"><div class="kpi-l">' + esc(l) + '</div><div class="kpi-v">' + esc(v) + '</div><div class="kpi-n">' + esc(n) + '</div></div>'; }
+  function ageText(h) { return C.fmtSpan(h) + '前'; }
+
+  function renderResult(r) {
+    var v = $('verdict');
+    v.className = 'verdict' + (r.verdict.level === 'bad' ? ' bad' : r.verdict.level === 'warn' ? ' warn' : '');
+    $('vTitle').textContent = r.verdict.title;
+    $('vSub').textContent = r.verdict.sub;
+    $('kpis').innerHTML =
+      kpi('留下几份', r.keptCount + ' / ' + r.snapshotCount, '共拍 ' + r.snapshotCount + ' 份，其余按规则删掉') +
+      kpi('最老能退到', r.oldest ? r.oldest.time : '—', r.oldest ? ageText(r.oldest.ageH) : '') +
+      kpi('留存间最长空档', r.maxGap ? r.maxGap.text : '—', r.maxGap ? r.maxGap.from + ' → ' + r.maxGap.to : '只留了一份') +
+      kpi('估算占用', r.storageGB + ' GB', (state.budgetGB != null ? '上限 ' + state.budgetGB + ' GB · ' : '') + '全不删要 ' + r.storageAllGB + ' GB');
+    $('cal').innerHTML = r.calendar.map(function (m) {
+      return '<div class="cal-row"><div class="cal-l">' + esc(m.label) + '</div><div class="cal-days">' +
+        m.days.map(function (d) { return '<div class="d' + (d === 2 ? ' k' : d === 1 ? ' s' : d === -1 ? ' f' : '') + '"></div>'; }).join('') + '</div></div>';
+    }).join('');
+    var older = r.kept.filter(function (k) { return k.ageH > 400 * 24; }).length;
+    $('keptList').innerHTML = (older ? '<span class="hint">日历只画最近 13 个月；更早还有 ' + older + ' 份留着。</span>' : '') +
+      r.kept.slice().reverse().map(function (k) {
+        return '<span class="kept-chip" title="' + esc(k.reasons.map(function (z) { return C.RULE_LABEL[z]; }).join(' / ')) + '">' + esc(k.time) + '</span>';
+      }).join('');
+  }
+
+  function renderRows(r) {
+    var rows = state.checks.map(function (c, i) {
+      var x = r && r.rows[i];
+      var res = !x ? '<td>—</td><td>—</td><td>—</td><td>—</td>' :
+        '<td>' + esc(x.eventTime) + '</td><td>' + (x.snapTime ? esc(x.snapTime) : '<b style="color:var(--err)">没有更早的版本</b>') + '</td>' +
+        '<td>' + (x.lossText ? esc(x.lossText) : '找不回') + '</td><td><span class="tag ' + (x.pass ? 'ok' : 'bad') + '">' + (x.pass ? '达标' : '不达标') + '</span></td>';
+      return '<tr><td><input data-check="' + i + '" data-k="delay" inputmode="numeric" value="' + esc(c.delay) + '" style="width:72px"> 天</td>' +
+        '<td><input data-check="' + i + '" data-k="maxLoss" inputmode="decimal" placeholder="不限" value="' + esc(c.maxLoss == null ? '' : c.maxLoss) + '" style="width:72px"> 天</td>' +
+        res + '<td><button class="btn btn-x" data-del="' + i + '"' + (state.checks.length <= 1 ? ' disabled' : '') + '>删</button></td></tr>';
+    });
+    $('tbody').innerHTML = rows.join('');
+    $('btnAddRow').disabled = state.checks.length >= C.MAX_ROWS;
+  }
+
+  function renderSugs(r) {
+    var box = $('sugs');
+    if (!r) { box.innerHTML = '<p class="empty">先把上面的错误改掉。</p>'; return; }
+    var html = '';
+    if (r.hopeless.length) {
+      html += '<p class="empty">晚 ' + r.hopeless.map(function (h) { return h.delay; }).join('、') + ' 天那几行出事时还没开始备份（第一份是 ' + esc(r.firstSnapshot) + '），改留存规则也救不回，只能把这几行删掉或接受。</p>';
+    }
+    if (r.budgetNote) html += '<p class="empty">' + esc(r.budgetNote) + '</p>';
+    if (!r.suggestions.length && !html) html = '<p class="empty">' + (r.failingCount ? '单改一条规则修不好剩下的行。' : '现在的规则已经满足全部回查行，没有需要改的。') + '</p>';
+    html += r.suggestions.map(function (g, i) {
+      return '<div class="sug' + (g.kind === 'budget' ? ' budget' : '') + '"><div class="sug-b"><div class="sug-t">' + esc(g.title) + '</div><div class="sug-d">' + esc(g.detail) + '</div></div>' +
+        '<button class="btn btn-p" data-sug="' + i + '">采用</button></div>';
+    }).join('');
+    box.innerHTML = html;
+  }
+
+  function setExports(on) { ['btnCsv', 'btnMd', 'btnJson', 'btnPng'].forEach(function (id) { $(id).disabled = !on; }); }
+
+  function recompute() {
+    var r = C.compute(state);
+    if (!r.ok) {
+      lastResult = null;
+      renderErrors(r.errors);
+      $('resultPanel').style.opacity = '.45';
+      renderRows(null); renderSugs(null); setExports(false);
+      return;
+    }
+    lastResult = r;
+    renderErrors(null);
+    $('resultPanel').style.opacity = '';
+    renderResult(r); renderRows(r); renderSugs(r); setExports(true);
+  }
+
+  // ---------- 事件 ----------
+  ['label', 'today', 'intervalHours', 'budgetGB'].concat(NUM_FIELDS, DEC_FIELDS).forEach(function (id) {
+    $(id).addEventListener('input', function () { readForm(); recompute(); });
+    $(id).addEventListener('change', function () { readForm(); recompute(); });
+  });
+  $('tbody').addEventListener('change', function (ev) {
+    var t = ev.target; if (!t.dataset || t.dataset.check == null) return;
+    var i = Number(t.dataset.check), k = t.dataset.k, v = t.value.trim();
+    state.checks[i][k] = k === 'maxLoss' && v === '' ? null : parseNum(v);
+    recompute();
+    var again = document.querySelector('[data-check="' + i + '"][data-k="' + k + '"]'); if (again) again.focus();
+  });
+  $('tbody').addEventListener('click', function (ev) {
+    var d = ev.target.dataset && ev.target.dataset.del; if (d == null) return;
+    state.checks.splice(Number(d), 1); recompute();
+  });
+  $('btnAddRow').addEventListener('click', function () {
+    var last = state.checks[state.checks.length - 1];
+    state.checks.push({ delay: last ? Math.min(3650, last.delay * 2 || 1) : 1, maxLoss: last ? last.maxLoss : 1 });
+    recompute();
+  });
+  $('sugs').addEventListener('click', function (ev) {
+    var i = ev.target.dataset && ev.target.dataset.sug; if (i == null || !lastResult) return;
+    var g = lastResult.suggestions[Number(i)]; if (!g) return;
+    undoStack.push(clone(state));
+    Object.keys(g.patch).forEach(function (k) { state[k] = g.patch[k]; });
+    fillForm(); recompute();
+    $('btnUndo').disabled = false;
+    note('已采用：' + g.title);
+  });
+  $('btnUndo').addEventListener('click', function () {
+    if (!undoStack.length) return;
+    state = undoStack.pop(); fillForm(); recompute();
+    $('btnUndo').disabled = !undoStack.length;
+    note('已撤销上一次采用');
+  });
+  $('btnSave').addEventListener('click', function () {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); note('已保存到本机浏览器，刷新后会自动恢复'); }
+    catch (e) { note('浏览器不允许保存：' + e.message, true); }
+  });
+  $('btnReset').addEventListener('click', function () {
+    undoStack.push(clone(state)); $('btnUndo').disabled = false;
+    state = C.defaultState(); fillForm(); recompute();
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    note('已恢复默认示例，并清除本机保存');
+  });
+  $('btnImport').addEventListener('click', function () { $('fileImport').value = ''; $('fileImport').click(); });
+  $('fileImport').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 1024 * 1024) { note('文件超过 1 MB，不像是本工具导出的备份', true); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var res = C.fromJSON(String(rd.result));
+      if (!res.ok) { note('没导入：' + res.error + '（当前内容没变）', true); return; }
+      undoStack.push(clone(state)); $('btnUndo').disabled = false;
+      state = res.state; fillForm(); recompute(); note('已导入 ' + f.name);
+    };
+    rd.onerror = function () { note('读取文件失败', true); };
+    rd.readAsText(f);
+  });
+
+  function download(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+  $('btnCsv').addEventListener('click', function () { if (lastResult) download(new Blob([C.toCSV(state, lastResult)], { type: 'text/csv;charset=utf-8' }), 'keep-old-versions.csv'); });
+  $('btnMd').addEventListener('click', function () { if (lastResult) download(new Blob([C.toMarkdown(state, lastResult)], { type: 'text/markdown;charset=utf-8' }), 'keep-old-versions.md'); });
+  $('btnJson').addEventListener('click', function () { if (lastResult) download(new Blob([C.toJSON(state, lastResult)], { type: 'application/json' }), 'keep-old-versions.json'); });
+
+  // ---------- 结果卡 PNG 1080×1350 ----------
+  function wrapText(ctx, text, maxW) {
+    var lines = [], cur = '';
+    for (var i = 0; i < text.length; i++) {
+      var t = cur + text[i];
+      if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = text[i]; } else cur = t;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function drawCard(r) {
+    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d'), F = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif', M = 'Menlo,Consolas,monospace';
+    x.fillStyle = '#f6f7f4'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#1f2420'; x.font = '700 58px ' + F; x.fillText('留旧版本', 64, 118);
+    x.fillStyle = '#59615b'; x.font = '28px ' + F;
+    var lab = wrapText(x, state.label, W - 128); x.fillText(lab[0] + (lab.length > 1 ? '…' : ''), 64, 166);
+    var bad = r.verdict.level === 'bad', warn = r.verdict.level === 'warn';
+    x.fillStyle = bad ? '#fef2f2' : warn ? '#fffbeb' : '#ecfdf5'; x.fillRect(64, 200, W - 128, 170);
+    x.fillStyle = bad ? '#b91c1c' : warn ? '#b45309' : '#047857'; x.font = '700 38px ' + F;
+    var tl = wrapText(x, r.verdict.title, W - 176).slice(0, 2); tl.forEach(function (l, i) { x.fillText(l, 88, 258 + i * 48); });
+    x.fillStyle = '#59615b'; x.font = '24px ' + F; x.fillText(wrapText(x, r.verdict.sub, W - 176)[0], 88, 348);
+    // 规则行
+    x.fillStyle = '#1f2420'; x.font = '26px ' + F;
+    x.fillText('规则：最近 ' + state.keepLast + ' · 每天 ' + state.keepDaily + ' · 每周 ' + state.keepWeekly + ' · 每月 ' + state.keepMonthly + ' · 每年 ' + state.keepYearly, 64, 424);
+    x.fillText('留 ' + r.keptCount + ' / ' + r.snapshotCount + ' 份 · 最老 ' + (r.oldest ? r.oldest.time : '—') + ' · 占用约 ' + r.storageGB + ' GB', 64, 464);
+    // 日历
+    var cy = 500, cell = 24, gap = 4;
+    r.calendar.forEach(function (m, mi) {
+      x.fillStyle = '#59615b'; x.font = '18px ' + M; x.fillText(m.label, 64, cy + mi * (cell + gap) + 18);
+      m.days.forEach(function (d, di) {
+        if (d === -1) return;
+        x.fillStyle = d === 2 ? '#166534' : d === 1 ? '#d6d3d1' : '#e9e9e6';
+        x.fillRect(170 + di * (cell + gap), cy + mi * (cell + gap), cell, cell);
+      });
+    });
+    // 回查表
+    var ty = cy + r.calendar.length * (cell + gap) + 46;
+    x.fillStyle = '#1f2420'; x.font = '700 26px ' + F; x.fillText('晚几天发现 → 能退回的版本 · 丢掉的改动', 64, ty);
+    var shown = r.rows.slice(0, 8);
+    shown.forEach(function (row, i) {
+      var y = ty + 44 + i * 44;
+      x.font = '24px ' + M; x.fillStyle = '#1f2420'; x.fillText('晚 ' + row.delay + ' 天', 64, y);
+      x.fillText(row.snapTime || '没有更早的版本', 240, y);
+      x.fillText(row.lossText || '找不回', 560, y);
+      x.fillStyle = row.pass ? '#047857' : '#b91c1c'; x.font = '700 24px ' + F; x.fillText(row.pass ? '达标' : '不达标', 900, y);
+    });
+    if (r.rows.length > shown.length) { x.fillStyle = '#59615b'; x.font = '22px ' + F; x.fillText('另有 ' + (r.rows.length - shown.length) + ' 行见 CSV', 64, ty + 44 + shown.length * 44); }
+    x.fillStyle = '#59615b'; x.font = '22px ' + F;
+    x.fillText('默认数据为虚构示例 · 只按填写的规则推算 · 不代表任何备份软件的实际行为', 64, H - 56);
+    return cv;
+  }
+  $('btnPng').addEventListener('click', function () {
+    if (!lastResult) return;
+    var cv = drawCard(lastResult);
+    cv.toBlob(function (b) { if (b) download(b, 'keep-old-versions-card.png'); else note('浏览器没能生成图片', true); }, 'image/png');
+  });
+  window.__drawCard = function () { return lastResult ? drawCard(lastResult).toDataURL('image/png') : null; };
+
+  // ---------- 启动 ----------
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      var obj = Object.assign(C.defaultState(), JSON.parse(saved));
+      if (!C.validate(obj).length) { state = obj; note('已从本机恢复上次保存的内容'); }
+    }
+  } catch (e) { /* 保存内容损坏：用默认 */ }
+  fillForm(); recompute();
+})();
+
+</script>
+</body>
+</html>
