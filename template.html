@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>留旧版本 · 备份留几份，晚几天发现还能退回去</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1f2420;--muted:#59615b;--line:#e3e6e1;--keep:#166534;--keep-soft:#dcfce7;--gone:#d6d3d1;--none:#f1f1ef;--accent:#9a3412;--accent-soft:#fff7ed;--ok:#047857;--ok-soft:#ecfdf5;--warn:#b45309;--warn-soft:#fffbeb;--err:#b91c1c;--err-soft:#fef2f2;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+.hero{padding:4px 2px 14px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+.hero h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.badge{display:inline-block;margin-top:8px;font-size:12px;color:var(--warn);background:var(--warn-soft);border:1px solid #fde68a;border-radius:999px;padding:2px 10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;min-width:0}
+.panel h2{margin:0 0 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.wide{grid-column:span 2}
+.field label{font-size:13px;font-weight:600}
+.field input,.field select{width:100%;min-width:0;padding:8px 10px;border:1px solid #cfd4ce;border-radius:8px;font-size:14px;background:#fff;color:var(--ink);font-family:var(--mono)}
+.field select,.field input.text{font-family:var(--sans)}
+input.bad{border-color:var(--err)!important;background:var(--err-soft)!important}
+.hint{font-size:12px;color:var(--muted)}
+.verdict{border-radius:10px;padding:14px 16px;border:1px solid #a7f3d0;background:var(--ok-soft);margin-bottom:12px}
+.verdict.warn{border-color:#fde68a;background:var(--warn-soft)}
+.verdict.bad{border-color:#fecaca;background:var(--err-soft)}
+.verdict-title{font-size:19px;font-weight:700;margin:0 0 4px;overflow-wrap:anywhere}
+.verdict-sub{font-size:13px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fafaf9;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.kpi-l{font-size:12px;color:var(--muted)}
+.kpi-v{font-size:18px;font-weight:700;font-family:var(--mono);overflow-wrap:anywhere}
+.kpi-n{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.cal{display:flex;flex-direction:column;gap:3px}
+.cal-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center}
+.cal-l{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cal-days{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px}
+.d{height:14px;border-radius:2px;background:var(--none)}
+.d.s{background:var(--gone)}
+.d.k{background:var(--keep)}
+.d.f{background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
+td.mono{font-family:var(--mono);white-space:nowrap}
+td input{width:72px;padding:5px 6px;border:1px solid #cfd4ce;border-radius:6px;font-family:var(--mono);font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--err-soft);color:var(--err)}
+.sugs{display:flex;flex-direction:column;gap:8px}
+.sug{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #fed7aa;background:var(--accent-soft);border-radius:10px;padding:10px 12px}
+.sug.budget{border-color:#bfdbfe;background:#eff6ff}
+.sug-b{flex:1 1 240px;min-width:0}
+.sug-t{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.sug-d{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.empty{font-size:13px;color:var(--muted)}
+.btn{appearance:none;border:1px solid #cfd4ce;background:#fff;color:var(--ink);padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){background:#f3f4f2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn-p:hover:not(:disabled){background:#3a423c}
+.btn-a{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-a:hover:not(:disabled){background:#7c2d12}
+.btn-x{padding:3px 8px;font-size:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;overflow-wrap:anywhere}
+.banner.err{background:var(--err-soft);border:1px solid #fecaca;color:var(--err)}
+.banner ul{margin:4px 0 0;padding-left:18px}
+.note{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.kept-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.kept-chip{font-family:var(--mono);font-size:12px;padding:2px 6px;border-radius:5px;background:var(--keep-soft);color:var(--keep);border:1px solid #bbf7d0}
+details{font-size:13px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details li{margin:4px 0}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.field.wide{grid-column:span 2}}
+@media (max-width:420px){.hero h1{font-size:22px}.cal-row{grid-template-columns:52px minmax(0,1fr);gap:4px}.cal-days{gap:1px}.d{height:11px}.panel{padding:14px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>留旧版本</h1>
+    <p>备份软件里那几条「每天留几份、每周留几份、每月留几份」，到底能让你在晚几天发现问题时退回到哪一天。</p>
+    <span class="badge">默认数据是虚构示例 · 只按你填的规则推算 · 不连接任何备份软件</span>
+  </header>
+
+  <section class="panel">
+    <h2>1. 你现在怎么拍快照</h2>
+    <div class="grid">
+      <div class="field wide"><label for="label">这份备份叫什么</label><input class="text" id="label" maxlength="60"></div>
+      <div class="field"><label for="today">今天</label><input class="text" id="today" placeholder="2026-12-12"></div>
+      <div class="field"><label for="historyDays">已经备份了几天</label><input id="historyDays" inputmode="numeric"></div>
+      <div class="field"><label for="intervalHours">多久拍一次</label><select id="intervalHours"></select></div>
+      <div class="field"><label for="snapHour">从几点开始拍（0–23）</label><input id="snapHour" inputmode="numeric"></div>
+      <div class="field"><label for="fullGB">一份完整数据多大（GB）</label><input id="fullGB" inputmode="decimal"></div>
+      <div class="field"><label for="changeGBPerDay">每天改动多少（GB）</label><input id="changeGBPerDay" inputmode="decimal"></div>
+      <div class="field"><label for="budgetGB">备份盘最多用多少（GB，可空）</label><input id="budgetGB" inputmode="decimal"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. 留存规则（和 restic / Borg / Time Machine 类工具里的「保留策略」同一种写法）</h2>
+    <div class="rules">
+      <div class="field"><label for="keepLast">最近几份</label><input id="keepLast" inputmode="numeric"></div>
+      <div class="field"><label for="keepDaily">每天留一份 · 天</label><input id="keepDaily" inputmode="numeric"></div>
+      <div class="field"><label for="keepWeekly">每周留一份 · 周</label><input id="keepWeekly" inputmode="numeric"></div>
+      <div class="field"><label for="keepMonthly">每月留一份 · 月</label><input id="keepMonthly" inputmode="numeric"></div>
+      <div class="field"><label for="keepYearly">每年留一份 · 年</label><input id="keepYearly" inputmode="numeric"></div>
+    </div>
+    <p class="hint">每条规则从最新往回数：每遇到一个新的天 / 周（周一起算）/ 月 / 年，就留下那段时间里最新的一份，数满为止。几条规则留下的取并集，其余删掉。</p>
+  </section>
+
+  <div id="errBox"></div>
+
+  <section class="panel" id="resultPanel">
+    <h2>3. 结果</h2>
+    <div class="verdict" id="verdict"><p class="verdict-title" id="vTitle"></p><p class="verdict-sub" id="vSub"></p></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span><i style="background:var(--keep)"></i>这天有留下的版本</span><span><i style="background:var(--gone)"></i>拍过但已按规则删掉</span><span><i style="background:var(--none)"></i>那时还没开始备份</span></div>
+    <div class="kept-list" id="keptList"></div>
+  </section>
+
+  <section class="panel">
+    <h2>4. 回查单：晚几天才发现问题，还能退回哪一份</h2>
+    <p class="hint">「晚几天发现」= 文件在那天被改坏或删掉，你今天才发现。能退回的是出事之前最新的那一份；「丢掉的改动」是那一份到出事之间做的修改。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>晚几天发现</th><th>最多能接受丢几天</th><th>出事时刻</th><th>能退回的版本</th><th>丢掉的改动</th><th>结果</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div class="toolbar"><button class="btn" id="btnAddRow">加一行</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>5. 可以怎么改（点一下就改到上面的规则里）</h2>
+    <div class="sugs" id="sugs"></div>
+    <div class="toolbar"><button class="btn" id="btnUndo" disabled>撤销上一次采用</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>6. 保存与导出</h2>
+    <div class="toolbar">
+      <button class="btn btn-p" id="btnSave">保存到本机</button>
+      <button class="btn" id="btnReset">恢复默认示例</button>
+      <button class="btn" id="btnImport">导入备份 JSON</button>
+      <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      <button class="btn" id="btnCsv">下载 CSV</button>
+      <button class="btn" id="btnMd">下载 Markdown</button>
+      <button class="btn" id="btnJson">下载 JSON 备份</button>
+      <button class="btn btn-a" id="btnPng">下载结果卡 PNG</button>
+    </div>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>怎么算的、哪些情况算不了</summary>
+      <ul>
+        <li>快照时刻：从「今天 − 已备份天数 + 1」那天的指定钟点开始，每隔固定小时拍一次，到今天 24:00 为止。全部按日历日期算，不考虑时区和夏令时。</li>
+        <li>筛选：最近 N 份直接留；其余每条规则从新到旧，按天 / 周（周一起算）/ 月 / 年分桶，每个新桶留它最新的一份，留满规则写的个数。一份快照可以同时被几条规则留下，只算一份。</li>
+        <li>回查：出事时刻 = 今天 24:00 往前推 L 天。能退回的是严格早于出事时刻的最新一份；丢掉的改动 = 出事时刻 − 那一份的时刻。</li>
+        <li>占用估算：第一份算一整份，之后每一份只多存「和上一份之间改动的量」= 每天改动 × 间隔天数，最多不超过一整份。这是增量去重备份的粗略近似，真实占用取决于软件、压缩和改动是否重复。</li>
+        <li>建议：单改一条规则时用二分法找「让全部回查行达标的最小值」或「进得了空间上限的最大值」，每条都按改后的规则重新算一遍再给出；组合调法是逐步挑新增占用最少的那条，不保证全局最省。</li>
+        <li>算不了：备份失败或漏拍、勒索软件连备份一起加密、同一块盘坏掉、软件自己的特殊规则（例如按时间段而不是按个数保留、按大小自动清理）。备份能不能真的还原，只有真的还原一次才知道。</li>
+      </ul>
+    </details>
+  </section>
+</div>
+<script>
+/*__CORE_JS__*/
+</script>
+<script>
+/*__UI_JS__*/
+</script>
+</body>
+</html>
